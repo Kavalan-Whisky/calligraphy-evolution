@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>書法字體演變 Calligraphy Evolution</title>
+<meta name="description" content="從篆書、隸書、楷書、行書到草書，比較 24 個漢字在五種書體下的風格差異，附演變滑桿與看篆書猜字測驗。">
+<style>
+:root{--bg:#f4ecdc;--paper:#fbf6ea;--panel:#fffdf6;--ink:#26221c;--muted:#7a6f5c;--accent:#b03a2a;--gold:#9a7b2d;--line:#ddd0b8;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(1100px 520px at 50% -10%,#fff8e8,var(--bg) 62%);color:var(--ink);min-height:100vh}
+header{max-width:1020px;margin:0 auto;padding:18px 16px 6px}
+h1{margin:0;font-size:clamp(25px,6vw,40px);letter-spacing:.08em;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+h1 .en{color:var(--gold);font-size:.42em;letter-spacing:.22em;text-transform:uppercase;vertical-align:middle;font-family:system-ui,sans-serif}
+.sub{color:var(--muted);margin:7px 0 0;font-size:14px;line-height:1.75}
+main{max-width:1020px;margin:0 auto;padding:10px 12px 26px;display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:0 8px 24px rgba(90,70,30,.08)}
+.panel h2{margin:0 0 10px;font-size:15px;letter-spacing:.14em;color:var(--accent)}
+.warn{border:2px solid var(--accent);background:#fdf0ec;border-radius:var(--radius);padding:12px 14px;font-size:14px;line-height:1.8}
+.warn b{color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer;min-height:42px}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=search]{flex:1;min-width:150px;border:1px solid var(--line);border-radius:999px;padding:10px 15px;font-size:15px;background:#fff;color:var(--ink)}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-top:10px}
+.pick{appearance:none;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 2px 6px;cursor:pointer;color:var(--ink)}
+.pick .g{font-size:27px;line-height:1.15;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;display:block}
+.pick .z{font-size:11px;color:var(--muted);display:block}
+.pick[aria-pressed="true"]{border-color:var(--accent);background:#fbeae4;box-shadow:0 0 0 2px rgba(176,58,42,.3)}
+.empty{color:var(--muted);font-size:14px;padding:10px 2px}
+.stage{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.stage{grid-template-columns:300px 1fr}}
+.bigbox{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bigbox::before,.bigbox::after{content:"";position:absolute;background:rgba(176,58,42,.16)}
+.bigbox::before{left:50%;top:0;bottom:0;width:1px}
+.bigbox::after{top:50%;left:0;right:0;height:1px}
+#bigGlyph{font-size:190px;line-height:1;transition:transform .08s linear;will-change:transform}
+#stageScript{position:absolute;left:10px;top:8px;background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+#stageEra{position:absolute;right:10px;top:10px;color:var(--muted);font-size:12px}
+.sliderow{display:grid;gap:6px;margin-top:12px}
+.sliderow label{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ticks span{transition:color .1s,font-weight .1s}
+.ticks span.on{color:var(--accent);font-weight:700}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.info div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.info dt{font-size:12px;color:var(--muted);margin:0}
+.info dd{margin:2px 0 0;font-size:17px;font-weight:600}
+.origin{margin-top:10px;font-size:14.5px;line-height:1.85}
+.origin b{color:var(--accent)}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{border:2px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 10px;text-align:center;transition:border-color .15s,box-shadow .15s,opacity .15s}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(176,58,42,.3)}
+.card h3{margin:0;font-size:17px;letter-spacing:.2em}
+.card .era{font-size:12px;color:var(--gold);margin:3px 0 6px}
+.card .glyph{font-size:84px;line-height:1.25;min-height:106px;display:flex;align-items:center;justify-content:center}
+.card .glyph span{display:inline-block}
+.card svg{width:100%;height:26px;display:block;margin:2px 0 6px}
+.card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;text-align:left}
+.quizbox{display:grid;gap:10px}
+.quizglyph{font-size:120px;line-height:1.2;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px}
+.quizglyph span{display:inline-block}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.opt{appearance:none;border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 6px;font-size:30px;cursor:pointer;color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;min-height:64px}
+.opt small{display:block;font-size:12px;color:var(--muted);font-family:system-ui,sans-serif}
+.opt.right{border-color:#2e7d32;background:#e8f5e9}
+.opt.wrong{border-color:var(--accent);background:#fbeae4}
+.opt:disabled{cursor:default;opacity:.85}
+.score{font-size:14px;color:var(--muted)}
+.score b{color:var(--ink)}
+#quizMsg{font-size:14.5px;line-height:1.7;min-height:24px}
+footer{max-width:1020px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px;line-height:1.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <h1>書法字體演變 <span class="en">Calligraphy Evolution</span></h1>
+  <p class="sub">同一個字，從秦篆、漢隸、唐楷一路寫到行書與草書，筆畫與氣韻如何改變？選一個字，拖動演變滑桿，或挑戰「看篆書猜字」。</p>
+</header>
+<main>
+  <div class="warn" role="note">
+    <b>⚠️ 字體顯示限制（請先讀）：</b>本頁不內嵌任何書法字體，篆書／隸書／行書／草書的字形是靠你裝置上可能存在的字體（如「標楷體」「隸書體」等）加上拉長、壓扁、傾斜等<b>示意變形</b>呈現，<b>字體依裝置而異</b>：多數手機與電腦並沒有真正的篆書、草書字體，你看到的可能只是楷體被變形後的<b>示意圖</b>，並非歷史上的真實字形。想看真跡，請查閱教育部《異體字字典》或各博物館的碑帖資料庫。
+  </div>
+
+  <section class="panel" aria-labelledby="pickH">
+    <h2 id="pickH">選字</h2>
+    <div class="toolbar">
+      <input type="search" id="filter" placeholder="搜尋：字、注音或意思（如：龍、ㄌㄨㄥ、動物）" aria-label="搜尋漢字">
+      <button class="btn" id="randomBtn" type="button">🎲 隨機一字</button>
+      <button class="btn" id="copyBtn" type="button">📋 複製這個字</button>
+    </div>
+    <div class="picker" id="picker" role="group" aria-label="漢字列表"></div>
+    <p class="empty" id="pickerEmpty" hidden>找不到符合的字，換個關鍵字試試。</p>
+    <p class="score" id="copyMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="stageH">
+    <h2 id="stageH">演變舞台</h2>
+    <div class="stage">
+      <div>
+        <div class="bigbox">
+          <span id="stageScript">楷書</span>
+          <span id="stageEra"></span>
+          <div id="bigGlyph" aria-hidden="true">龍</div>
+        </div>
+        <div class="sliderow">
+          <label for="evo"><span>演變滑桿（篆 → 草）</span><span id="evoVal">50%</span></label>
+          <input type="range" id="evo" min="0" max="100" step="1" value="50">
+          <div class="ticks" id="ticks"></div>
+        </div>
+      </div>
+      <div>
+        <dl class="info" id="info"></dl>
+        <p class="origin" id="origin"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="cmpH">
+    <h2 id="cmpH">五體並排比較（示意）</h2>
+    <div class="compare" id="compare"></div>
+    <p class="sub">每張卡下方的小圖是該書體典型的「橫畫」筆觸示意（SVG 手繪）：篆書圓轉均勻、隸書蠶頭燕尾、楷書起收分明、行書牽絲連帶、草書一筆貫通。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="quizH">
+    <h2 id="quizH">測驗：看篆書猜字</h2>
+    <div class="quizbox">
+      <div class="quizglyph" aria-label="篆書示意字形"><span id="quizGlyph">?</span></div>
+      <div class="opts" id="quizOpts"></div>
+      <p id="quizMsg" aria-live="polite">這是篆書風格示意的哪一個字？點選下方選項作答。</p>
+      <div class="toolbar">
+        <span class="score">得分 <b id="qScore">0</b>／<b id="qTotal">0</b>　連對 <b id="qStreak">0</b></span>
+        <button class="btn primary" id="quizNext" type="button" disabled>下一題 →</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><b>免責聲明：</b>本站為非營利教育／資訊用途的示意工具。五種書體的字形以裝置字體加變形示意，依裝置而異，不代表歷史真實字形；筆畫數採常用繁體（康熙字典系統）約略值，各字典可能略有出入；造字法與字源說明為通俗簡化版本，學術考證請以教育部《異體字字典》《說文解字》等權威資料為準。本站不蒐集任何個人資料，所有運算皆在本機瀏覽器完成。</p>
+</footer>
+<script>
+"use strict";
+/* ---------- 資料 ---------- */
+var SCRIPTS = [
+  { id:"zhuan", name:"篆書", era:"秦代・小篆（約西元前 221 年統一）",
+    desc:"線條圓轉、粗細均勻，字形修長對稱。秦始皇統一六國後由李斯等整理為「小篆」，是漢字第一次大規模規範化。",
+    fonts:"\"STZhongsong\",\"FangSong\",\"DFKai-SB\",\"BiauKai\",\"KaiTi\",\"標楷體\",\"Noto Serif TC\",serif",
+    sx:0.82, sy:1.22, skew:0,
+    stroke:"M6,13 C40,4 80,22 114,13", strokeW:5, strokeCap:"round" },
+  { id:"li", name:"隸書", era:"漢代・隸變（約西元前 2 世紀成熟）",
+    desc:"化圓為方、波磔分明，橫畫「蠶頭燕尾」，字形扁寬。由篆書簡化而來，是古文字與今文字的分水嶺（隸變）。",
+    fonts:"\"LiSu\",\"隸書\",\"STLiti\",\"DFKai-SB\",\"BiauKai\",\"KaiTi\",\"標楷體\",\"Noto Serif TC\",serif",
+    sx:1.18, sy:0.84, skew:0,
+    stroke:"M4,16 C30,6 60,6 86,12 C100,15 110,10 116,4", strokeW:6, strokeCap:"round" },
+  { id:"kai", name:"楷書", era:"魏晉萌芽・唐代定型（7 世紀）",
+    desc:"橫平豎直、起收筆分明，結構嚴謹。唐代科舉與印刷推動下成為官方標準字體，沿用至今，是現代繁體字的基礎。",
+    fonts:"\"DFKai-SB\",\"BiauKai\",\"KaiTi\",\"標楷體\",\"Noto Serif TC\",\"Songti TC\",\"PMingLiU\",serif",
+    sx:1, sy:1, skew:0,
+    stroke:"M8,10 L104,10 L114,18", strokeW:7, strokeCap:"square" },
+  { id:"xing", name:"行書", era:"東漢萌芽・東晉王羲之大成（4 世紀）",
+    desc:"介於楷草之間，筆畫連帶呼應、行雲流水，既易辨認又書寫流暢，是日常手寫與書法創作最常用的書體。",
+    fonts:"\"DFKai-SB\",\"BiauKai\",\"KaiTi\",\"標楷體\",\"Noto Serif TC\",serif",
+    sx:0.96, sy:1.02, skew:-6,
+    stroke:"M6,16 C34,4 58,20 84,10 C96,6 108,10 114,6", strokeW:5, strokeCap:"round" },
+  { id:"cao", name:"草書", era:"漢代章草・唐代狂草（8 世紀張旭、懷素）",
+    desc:"筆畫高度簡省連綿，一字常一筆貫通，抒情重於辨識。唐代「狂草」把書法推向純粹的線條藝術。",
+    fonts:"\"DFKai-SB\",\"BiauKai\",\"KaiTi\",\"標楷體\",\"Noto Serif TC\",serif",
+    sx:0.9, sy:1.06, skew:-13,
+    stroke:"M6,20 C26,2 44,24 64,8 C82,-4 100,16 114,4", strokeW:4.5, strokeCap:"round" }
+];
+
+/* char, zhuyin, radical, strokes, type（造字法）, meaning, origin */
+var CHARS = [
+  ["日","ㄖˋ","日",4,"象形","太陽、白天","甲骨文畫一個圓圈中間一點，象太陽之形；後來圓形變方，成為今天的「日」。"],
+  ["月","ㄩㄝˋ","月",4,"象形","月亮、月份","甲骨文象半月之形，因為月亮多半呈缺形；篆書仍保留彎月輪廓，隸變後才方正化。"],
+  ["山","ㄕㄢ","山",3,"象形","山嶽","三座山峰並立之形，中峰最高。字形三千年來變化不大，是最穩定的象形字之一。"],
+  ["水","ㄕㄨㄟˇ","水",4,"象形","水、液體","甲骨文象水流波紋，中央一豎是主流，兩旁小點是水花；楷書寫成「水」，作部首時變「氵」。"],
+  ["人","ㄖㄣˊ","人",2,"象形","人類","象人側面站立之形，一撇一捺。篆書較彎曲，隸書後變成兩筆分開的「人」。"],
+  ["口","ㄎㄡˇ","口",3,"象形","嘴巴、入口","象嘴巴張開之形，一個方框。作部首時多與言語、飲食有關，如「吃」「唱」。"],
+  ["木","ㄇㄨˋ","木",4,"象形","樹木、木材","上象枝葉、下象樹根，中間一豎是樹幹。加一橫在上成「末」（樹梢），在下成「本」（樹根）。"],
+  ["火","ㄏㄨㄛˇ","火",4,"象形","火焰","象火焰升騰之形，中間是火苗，兩旁火星飛濺。作部首在字底常寫成「灬」，如「熱」「煮」。"],
+  ["土","ㄊㄨˇ","土",3,"象形","土地、泥土","一橫是地面，中央隆起是土堆。與「士」只差橫畫長短：土下橫長、士上橫長。"],
+  ["金","ㄐㄧㄣ","金",8,"形聲","金屬、黃金","上部象金屬塊埋在土中，兩點是礦粒。五行之一，部首「金」旁（釒）多與金屬器物有關。"],
+  ["馬","ㄇㄚˇ","馬",10,"象形","馬","甲骨文畫馬頭鬃毛、身軀與四腿；篆書仍可見鬃毛與尾巴，楷書四點是馬腿的簡化。"],
+  ["龍","ㄌㄨㄥˊ","龍",16,"象形","傳說中的神獸","甲骨文象頭上有角、身軀彎曲的龍形。筆畫繁多，草書中常被極度簡化，幾乎認不出原形。"],
+  ["龜","ㄍㄨㄟ","龜",16,"象形","烏龜","象龜的側面：頭、甲殼、尾巴俱全。商代以龜甲占卜（甲骨文），此字正是占卜文化的見證。"],
+  ["書","ㄕㄨ","曰（聿）",10,"會意","書寫、書籍","上部「聿」是手握筆之形，下部「曰」是寫出的文字。從寫字工具引申為書籍。"],
+  ["學","ㄒㄩㄝˊ","子",16,"會意","學習、學問","上部是雙手擺弄算籌、屋宇之形，下部「子」是孩童，合起來是孩童在屋中學習。"],
+  ["愛","ㄞˋ","心",13,"會意","喜愛、情感","中間藏著「心」，上下是行走與回望之意：心有所繫、徘徊不去，就是愛。簡體「爱」少了心，繁體保留。"],
+  ["國","ㄍㄨㄛˊ","囗",11,"會意","國家","「囗」是疆界，裡面有「或」（戈與口，武力與人口），合起來是有人有防衛的疆域。"],
+  ["風","ㄈㄥ","風",9,"形聲","空氣流動","「凡」表聲，「虫」表意：古人以為風生而蟲動。篆書裡的虫形，隸變後逐漸看不出來了。"],
+  ["雨","ㄩˇ","雨",8,"象形","雨水","上橫是雲層，下方四點是雨滴從天而降。作部首的字多與天氣有關，如「雪」「雷」「電」。"],
+  ["電","ㄉㄧㄢˋ","雨",13,"會意","閃電、電力","上「雨」下「申」：申象閃電曲折之形。古人見雨中閃電而造字，現代引申為電力。"],
+  ["車","ㄔㄜ","車",7,"象形","車輛","甲骨文畫車廂、車軸與兩輪的俯視圖。篆書仍見雙輪，楷書簡化成「車」。"],
+  ["門","ㄇㄣˊ","門",8,"象形","門戶","象兩扇門板相對之形。繁體「門」保留雙扇，簡體「门」只剩一扇。"],
+  ["心","ㄒㄧㄣ","心",4,"象形","心臟、心情","象心臟之形，中央是心室，兩旁是血管。作部首時有「忄」（情）和「心」（想）兩種寫法。"],
+  ["手","ㄕㄡˇ","手",4,"象形","手掌","象五指張開的手掌，中央一豎是中指。作部首寫成「扌」，如「打」「抱」。"],
+  ["目","ㄇㄨˋ","目",5,"象形","眼睛","甲骨文象眼睛之形，有眼眶與瞳孔；後來豎立變方，成為「目」。加眉毛就是「眉」。"]
+].map(function(r){ return { char:r[0], zhuyin:r[1], radical:r[2], strokes:r[3], type:r[4], meaning:r[5], origin:r[6] }; });
+
+/* ---------- 狀態與核心邏輯 ---------- */
+var state = { charIndex: 11, evo: 50, quiz: null, score: 0, total: 0, streak: 0 };
+
+function findChar(ch){ for (var i=0;i<CHARS.length;i++) if (CHARS[i].char===ch) return i; return -1; }
+function currentChar(){ return CHARS[state.charIndex]; }
+function selectChar(chOrIndex){
+  var i = (typeof chOrIndex === "number") ? chOrIndex : findChar(chOrIndex);
+  if (i < 0 || i >= CHARS.length) return false;
+  state.charIndex = i; renderAll(); return true;
+}
+function filterChars(q){
+  q = String(q||"").trim();
+  if (!q) return CHARS.slice();
+  return CHARS.filter(function(c){
+    return c.char.indexOf(q)>=0 || c.zhuyin.indexOf(q)>=0 ||
+           c.meaning.indexOf(q)>=0 || c.radical.indexOf(q)>=0 || c.type.indexOf(q)>=0;
+  });
+}
+/* 演變滑桿：t=0..100 → 五書體權重（三角權重，總和 1）與插值變形 */
+function scriptWeights(t){
+  t = Math.max(0, Math.min(100, Number(t)||0));
+  var pos = t / 25; /* 0..4 */
+  return SCRIPTS.map(function(_, i){ return Math.max(0, 1 - Math.abs(pos - i)); });
+}
+function nearestScript(t){
+  var w = scriptWeights(t), best = 0;
+  for (var i=1;i<w.length;i++) if (w[i] > w[best]) best = i;
+  return best;
+}
+function morphAt(t){
+  t = Math.max(0, Math.min(100, Number(t)||0));
+  var pos = t / 25, i = Math.min(3, Math.floor(pos)), f = pos - i;
+  if (pos >= 4) { i = 4; f = 0; }
+  var a = SCRIPTS[i], b = SCRIPTS[Math.min(4, i+1)];
+  function lerp(x,y){ return x + (y-x)*f; }
+  return {
+    t: t, weights: scriptWeights(t), nearest: nearestScript(t),
+    sx: lerp(a.sx,b.sx), sy: lerp(a.sy,b.sy), skew: lerp(a.skew,b.skew),
+    fonts: (f < 0.5 ? a : b).fonts
+  };
+}
+function transformFor(script){
+  return "scale(" + script.sx + "," + script.sy + ") skewX(" + script.skew + "deg)";
+}
+function morphTransform(m){
+  return "scale(" + m.sx.toFixed(3) + "," + m.sy.toFixed(3) + ") skewX(" + m.skew.toFixed(2) + "deg)";
+}
+function setEvo(t){
+  state.evo = Math.max(0, Math.min(100, Number(t)||0));
+  renderStage(); return state.evo;
+}
+/* 測驗：看篆書猜字。rng 可注入以便測試。 */
+function makeQuiz(rng){
+  rng = rng || Math.random;
+  var answer = Math.floor(rng() * CHARS.length) % CHARS.length;
+  var pool = CHARS.map(function(_,i){return i;}).filter(function(i){return i!==answer;});
+  var opts = [answer];
+  while (opts.length < 4 && pool.length){
+    var k = Math.floor(rng() * pool.length) % pool.length;
+    opts.push(pool.splice(k,1)[0]);
+  }
+  /* 洗牌 */
+  for (var i=opts.length-1;i>0;i--){ var j=Math.floor(rng()*(i+1))%(i+1); var tmp=opts[i]; opts[i]=opts[j]; opts[j]=tmp; }
+  state.quiz = { answer: answer, options: opts, answered: false, picked: -1 };
+  renderQuiz();
+  return state.quiz;
+}
+function answerQuiz(pickedIndex){
+  var q = state.quiz;
+  if (!q || q.answered) return null;
+  if (q.options.indexOf(pickedIndex) < 0) return null;
+  q.answered = true; q.picked = pickedIndex;
+  var right = pickedIndex === q.answer;
+  state.total++;
+  if (right){ state.score++; state.streak++; } else { state.streak = 0; }
+  renderQuiz();
+  return { right: right, answer: q.answer, score: state.score, total: state.total, streak: state.streak };
+}
+/* 複製字元：優先 Clipboard API，失敗時退回 execCommand，皆不可用回傳 false（不丟例外） */
+function copyChar(ch){
+  ch = ch || currentChar().char;
+  function done(ok, method){ return { ok: ok, method: method, char: ch }; }
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(ch).then(function(){ return done(true,"clipboard"); },
+        function(){ return fallback(); });
+    }
+  } catch(e){ /* 落到 fallback */ }
+  return Promise.resolve(fallback());
+  function fallback(){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = ch; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      if (document.execCommand) ok = !!document.execCommand("copy");
+      document.body.removeChild(ta);
+      return done(ok, "execCommand");
+    } catch(e){ return done(false, "none"); }
+  }
+}
+
+/* ---------- 渲染 ---------- */
+function $(id){ return document.getElementById(id); }
+function renderPicker(){
+  var list = filterChars($("filter").value);
+  var box = $("picker"); box.innerHTML = "";
+  list.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "pick"; b.dataset.char = c.char;
+    b.setAttribute("aria-pressed", c.char === currentChar().char ? "true" : "false");
+    b.innerHTML = '<span class="g"></span><span class="z"></span>';
+    b.querySelector(".g").textContent = c.char;
+    b.querySelector(".z").textContent = c.zhuyin;
+    b.addEventListener("click", function(){ selectChar(c.char); });
+    box.appendChild(b);
+  });
+  $("pickerEmpty").hidden = list.length > 0;
+}
+function renderStage(){
+  var c = currentChar(), m = morphAt(state.evo), s = SCRIPTS[m.nearest];
+  var g = $("bigGlyph");
+  g.textContent = c.char;
+  g.style.fontFamily = m.fonts;
+  g.style.transform = morphTransform(m);
+  $("stageScript").textContent = s.name + "（示意）";
+  $("stageEra").textContent = s.era;
+  $("evoVal").textContent = Math.round(state.evo) + "%";
+  var ticks = $("ticks").children;
+  for (var i=0;i<ticks.length;i++) ticks[i].className = (i===m.nearest ? "on" : "");
+  var cards = $("compare").children;
+  for (var j=0;j<cards.length;j++){
+    cards[j].className = "card" + (j===m.nearest ? " on" : "");
+    cards[j].style.opacity = (0.45 + 0.55 * m.weights[j]).toFixed(2);
+  }
+}
+function renderInfo(){
+  var c = currentChar();
+  var rows = [["漢字", c.char], ["注音", c.zhuyin], ["部首", c.radical],
+              ["筆畫數", c.strokes + " 畫"], ["造字法", c.type], ["意思", c.meaning]];
+  $("info").innerHTML = rows.map(function(r){
+    return "<div><dt>" + r[0] + "</dt><dd></dd></div>";
+  }).join("");
+  var dds = $("info").querySelectorAll("dd");
+  rows.forEach(function(r,i){ dds[i].textContent = r[1]; });
+  $("origin").innerHTML = "<b>字源小故事：</b>";
+  $("origin").appendChild(document.createTextNode(c.origin));
+}
+function renderCompare(){
+  var c = currentChar(), box = $("compare"); box.innerHTML = "";
+  SCRIPTS.forEach(function(s){
+    var card = document.createElement("article");
+    card.className = "card"; card.dataset.script = s.id;
+    card.innerHTML =
+      "<h3></h3><div class='era'></div>" +
+      "<div class='glyph'><span></span></div>" +
+      "<svg viewBox='0 0 120 26' aria-hidden='true'><path fill='none' stroke='#26221c' stroke-linecap='" + s.strokeCap +
+        "' stroke-width='" + s.strokeW + "' d='" + s.stroke + "'/></svg><p></p>";
+    card.querySelector("h3").textContent = s.name;
+    card.querySelector(".era").textContent = s.era;
+    var glyph = card.querySelector(".glyph span");
+    glyph.textContent = c.char;
+    glyph.style.fontFamily = s.fonts;
+    glyph.style.transform = transformFor(s);
+    card.querySelector("p").textContent = s.desc;
+    box.appendChild(card);
+  });
+}
+function renderQuiz(){
+  var q = state.quiz; if (!q) return;
+  var zhuan = SCRIPTS[0];
+  var g = $("quizGlyph");
+  g.textContent = CHARS[q.answer].char;
+  g.style.fontFamily = zhuan.fonts;
+  g.style.transform = transformFor(zhuan);
+  var box = $("quizOpts"); box.innerHTML = "";
+  q.options.forEach(function(idx){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.dataset.index = idx;
+    b.innerHTML = "<span></span><small></small>";
+    b.querySelector("span").textContent = CHARS[idx].char;
+    b.querySelector("small").textContent = CHARS[idx].zhuyin + "・" + CHARS[idx].meaning;
+    if (q.answered){
+      b.disabled = true;
+      if (idx === q.answer) b.className += " right";
+      else if (idx === q.picked) b.className += " wrong";
+    }
+    b.addEventListener("click", function(){ answerQuiz(idx); });
+    box.appendChild(b);
+  });
+  if (q.answered){
+    var right = q.picked === q.answer;
+    $("quizMsg").textContent = right
+      ? "答對了！這是「" + CHARS[q.answer].char + "」（" + CHARS[q.answer].zhuyin + "）。" + CHARS[q.answer].origin
+      : "答錯了，正確答案是「" + CHARS[q.answer].char + "」（" + CHARS[q.answer].zhuyin + "）。" + CHARS[q.answer].origin;
+    $("quizNext").disabled = false;
+  } else {
+    $("quizMsg").textContent = "這是篆書風格示意的哪一個字？點選下方選項作答。";
+    $("quizNext").disabled = true;
+  }
+  $("qScore").textContent = state.score;
+  $("qTotal").textContent = state.total;
+  $("qStreak").textContent = state.streak;
+}
+function renderAll(){ renderPicker(); renderInfo(); renderCompare(); renderStage(); }
+
+$("ticks").innerHTML = SCRIPTS.map(function(s){ return "<span>" + s.name + "</span>"; }).join("");
+$("filter").addEventListener("input", renderPicker);
+$("evo").addEventListener("input", function(e){ setEvo(Number(e.target.value)); });
+$("randomBtn").addEventListener("click", function(){
+  var i = Math.floor(Math.random() * CHARS.length);
+  if (i === state.charIndex) i = (i + 1) % CHARS.length;
+  selectChar(i);
+});
+$("copyBtn").addEventListener("click", function(){
+  copyChar().then(function(r){
+    $("copyMsg").textContent = r.ok
+      ? "已複製「" + r.char + "」到剪貼簿。"
+      : "此瀏覽器不允許自動複製，請手動複製：「" + r.char + "」";
+  });
+});
+$("quizNext").addEventListener("click", function(){ makeQuiz(); });
+
+renderAll();
+makeQuiz();
+
+window.__app = {
+  SCRIPTS: SCRIPTS, CHARS: CHARS, state: state,
+  findChar: findChar, currentChar: currentChar, selectChar: selectChar,
+  filterChars: filterChars, scriptWeights: scriptWeights, nearestScript: nearestScript,
+  morphAt: morphAt, transformFor: transformFor, morphTransform: morphTransform,
+  setEvo: setEvo, makeQuiz: makeQuiz, answerQuiz: answerQuiz, copyChar: copyChar
+};
+</script>
+</body>
+</html>
